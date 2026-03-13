@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+</head>
+<body>
+<center>
+    NAME: <input type="text" id="username" placeholder="Enter Name"><br><br>
+    EMAIL: <input type="text" id="email" placeholder="Enter a valid email"><br><br>
+    PASSWORD: <input type="password" id="psw" placeholder="Enter a password"><br><br>
+    <button onclick="signup()">SIGN UP</button>
+    <p id="result"></p>
+</center>
+<script>
+    const request = indexedDB.open("MyTestDatabase", 2);
+    let db;
+
+    request.onupgradeneeded = function(e) {
+        db = e.target.result;
+        console.log("Upgrade needed:", db);
+        if (!db.objectStoreNames.contains("users")) {
+            db.createObjectStore("users", { keyPath: "email" });
+            console.log("Object store created");
+        }
+    };
+
+    request.onsuccess = function(e) {
+        db = e.target.result;
+        console.log("Database opened successfully", db);
+    };
+
+    request.onerror = function(e) {
+        console.error("Error opening DB", e);
+    };
+
+    function signup() {
+        let name = document.getElementById("username").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let password = document.getElementById("psw").value.trim();
+
+        if (name === "" || email === "" || password === "") {
+            document.getElementById("result").innerHTML = "Fill all the required fields";
+            return;
+        }
+
+        if (!db) {
+            document.getElementById("result").innerHTML = "Database not ready yet. Please try again.";
+            return;
+        }
+
+        let transaction = db.transaction(["users"], "readwrite");
+        let store = transaction.objectStore("users");
+
+        let getRequest = store.get(email);
+        getRequest.onsuccess = function() {
+            if (getRequest.result) {
+                document.getElementById("result").innerHTML = "Email already exists";
+                console.log("Duplicate email detected");
+            } else {
+                let user = { name, email, password };
+                console.log("user", user);
+                let addRequest = store.add(user);
+                addRequest.onsuccess = function() {
+                    document.getElementById("result").innerHTML = "Signup Successful! Redirecting to login...";
+                    setTimeout(() => { window.location.href = "loginpage.html"; }, 1000);
+                    console.log("User added successfully");
+                };
+                addRequest.onerror = function(e) {
+                    console.error("Error adding user", e);
+                    document.getElementById("result").innerHTML = "Signup failed. Try again.";
+                };
+            }
+        };
+
+        getRequest.onerror = function(e) {
+            console.error("Error checking existing user", e);
+        };
+    }
+</script>
+</body>
+</html>

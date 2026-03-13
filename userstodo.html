@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Todo</title>
+</head>
+<body>
+
+<h2>User To Do List</h2>
+
+<input type="text" id="taskBox" placeholder="Enter task">
+<button onclick="addTask()">Add</button>
+<button onclick="deleteAll()">Delete All</button>
+<br><br>
+
+<div id="taskList"></div>
+
+<script>
+let currentUser = localStorage.getItem("currentUser");
+let tasks = JSON.parse(localStorage.getItem(currentUser));
+if (tasks == null) {
+    tasks = [];
+    localStorage.setItem(currentUser, JSON.stringify(tasks));
+}
+
+showTasks();
+
+function addTask() {
+    let task = document.getElementById("taskBox").value.trim();
+
+    if (task == "") {
+        alert("Please enter a task");
+        return;
+    }
+
+    tasks.push(task);
+
+    localStorage.setItem(currentUser, JSON.stringify(tasks));
+    document.getElementById("taskBox").value = "";
+
+    showTasks();
+}
+
+function showTasks() {
+    let output = "";
+
+    for (let i = 0; i < tasks.length; i++) {
+        output += (i + 1) + ". " + tasks[i];
+        output += " <button onclick='editTask(" + i + ")'>Edit</button>";
+        output += " <button onclick='deleteTask(" + i + ")'>Delete</button>";
+        output += "<br>";
+    }
+
+    document.getElementById("taskList").innerHTML = output;
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    localStorage.setItem(currentUser, JSON.stringify(tasks));
+    showTasks();
+}
+
+function editTask(index) {
+    let newTask = prompt("Edit task", tasks[index]);
+    if (newTask !== null && newTask.trim() !== "") {
+        tasks[index] = newTask.trim();
+        localStorage.setItem(currentUser, JSON.stringify(tasks));
+        showTasks();
+    }
+}
+
+function deleteAll() {
+    tasks = [];
+    localStorage.setItem(currentUser, JSON.stringify(tasks));
+    showTasks();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login Page</title>
+</head>
+<body>
+    <form>
+     EMAIL: <input type="text" id="email" placeholder="Enter the correct Email"><br><br>
+     PASSWORD: <input type="password" id="psw" placeholder="Enter the valid password"><br><br>
+    </form>
+    <button onclick="login()">LOGIN</button>
+    </body>
+  <p id="result"></p>
+
+  <script>
+    let req = indexedDB.open("MyTestDatabase", 2);
+    let db;
+
+    req.onupgradeneeded = function(e) {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains("users")) {
+        let store = db.createObjectStore("users", { keyPath: "email" });
+      }
+    };
+
+    req.onsuccess = function(e) {
+      db = e.target.result;
+      console.log("Database opened successfully");
+    };
+
+    req.onerror = function(e) {
+      console.error("DB is not ready", e);
+    };
+
+    function login() {
+      let email = document.getElementById("email").value.trim();
+      let password = document.getElementById("psw").value.trim();
+
+      if (!db) {
+        document.getElementById("result").innerHTML = "DB is not ready";
+        return;
+      }
+
+      let transaction = db.transaction(["users"], "readonly");
+      let store = transaction.objectStore("users");
+      let getRequest = store.get(email);
+
+      getRequest.onsuccess = function() {
+        let user = getRequest.result;
+        console.log("collected:", user);
+        if (user && user.password === password) {
+          localStorage.setItem("currentUser", JSON.stringify(user));
+          document.getElementById("result").innerHTML = "Login successful Page Redirecting...";
+          setTimeout(() => { window.location.href = "userstodo.html"; }, 1000);
+        } else {
+          document.getElementById("result").innerHTML = "Invalid username or password";
+        }
+      };
+
+      getRequest.onerror = function() {
+        document.getElementById("result").innerHTML = "Error occurred when accessing database";
+      };
+    }
+  </script>
+</body>
+</html>
